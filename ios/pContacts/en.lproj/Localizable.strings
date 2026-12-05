@@ -1,0 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* SPDX-FileCopyrightText: 2026 pcontacts contributors */
+
+"app_name" = "pContacts";
+"pipeline_placeholder" = "iOS build pipeline check. Sync is not implemented yet.";

@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-FileCopyrightText: 2026 pcontacts contributors
+#
+# XcodeGen spec. The .xcodeproj is generated (`xcodegen generate`) and not committed.
+
+name: pContacts
+options:
+  bundleIdPrefix: io.pcontacts
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  pContacts:
+    type: application
+    platform: iOS
+    sources:
+      - pContacts
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.pcontacts.ios
+        MARKETING_VERSION: "0.0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: pContacts
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
