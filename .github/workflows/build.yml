@@ -5,7 +5,7 @@ name: build
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, ios-port]
   pull_request:
     branches: [main, master]
   schedule:
