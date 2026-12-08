@@ -132,6 +132,7 @@ android-library              = { id = "com.android.library",                vers
 android-lint                 = { id = "com.android.lint",                   version.ref = "agp" }
 kotlin-compose               = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm                   = { id = "org.jetbrains.kotlin.jvm",           version.ref = "kotlin" }
+kotlin-multiplatform         = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization         = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp                          = { id = "com.google.devtools.ksp",            version.ref = "ksp" }
 detekt                       = { id = "io.gitlab.arturbosch.detekt",        version.ref = "detekt" }

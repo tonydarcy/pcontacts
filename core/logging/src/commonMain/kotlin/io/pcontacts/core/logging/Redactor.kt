@@ -44,13 +44,13 @@ object Redactor {
     }
 
     private const val MAX_CAUSE_DEPTH = 3
-    private const val MAX_FRAMES = 6
 
     /**
      * Reduce a throwable to a non-sensitive but *diagnosable* fingerprint:
      *   `class@frame <- frame … caused by class@frame …`
      *
-     * Includes up to [MAX_FRAMES] in-project frames per throwable — so the
+     * Each throwable is rendered by the platform [describeThrowable]; on the JVM
+     * that includes up to six in-project frames per throwable — so the
      * real throw site is visible, not just the outermost coroutine rethrow
      * (a `runBlocking` boundary would otherwise collapse everything to the
      * SyncAdapter frame) — and walks up to [MAX_CAUSE_DEPTH] causes. The
@@ -63,33 +63,10 @@ object Redactor {
         var depth = 0
         while (current != null && depth <= MAX_CAUSE_DEPTH) {
             if (depth > 0) append(" caused by ")
-            append(current.javaClass.name)
-            append('@')
-            append(projectFrames(current))
+            append(describeThrowable(current))
             val next = current.cause
             current = if (next === current) null else next
             depth += 1
         }
-    }
-
-    private fun projectFrames(t: Throwable): String {
-        val stack = t.stackTrace
-        if (stack.isEmpty()) return "<no-frame>"
-        // The real throw site — the first frame that isn't pure JDK/stdlib
-        // plumbing (e.g. reflection). This is what pins a *library* bug
-        // (an ez-vcard/BouncyCastle frame); filtering to io.pcontacts alone
-        // would hide it. Frame class/method names are never sensitive.
-        val throwSite = stack.firstOrNull {
-            !it.className.startsWith("java.") &&
-                !it.className.startsWith("jdk.") &&
-                !it.className.startsWith("kotlin.")
-        } ?: stack.first()
-        val picked = LinkedHashSet<StackTraceElement>()
-        picked.add(throwSite)
-        for (frame in stack) {
-            if (picked.size >= MAX_FRAMES) break
-            if (frame.className.startsWith("io.pcontacts.")) picked.add(frame)
-        }
-        return picked.joinToString(" <- ") { "${it.className}#${it.methodName}:${it.lineNumber}" }
     }
 }

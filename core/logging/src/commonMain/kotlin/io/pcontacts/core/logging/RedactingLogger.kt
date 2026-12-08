@@ -28,7 +28,7 @@ class RedactingLogger(
         val rendered = try {
             msg()
         } catch (t: Throwable) {
-            "<log-render-error:${t.javaClass.simpleName}>"
+            "<log-render-error:${t::class.simpleName}>"
         }
         val redactedMsg = Redactor.redact(rendered)
         val redactedThrowable = throwable?.let { Redactor.redactThrowable(it) }
