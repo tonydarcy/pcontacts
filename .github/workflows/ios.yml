@@ -129,6 +129,17 @@ jobs:
             -destination "id=$SIM" \
             CODE_SIGNING_ALLOWED=NO
 
+      # The build is unsigned; ldid embeds the entitlements (app group) as a
+      # fake signature so SideStore carries them over when it re-signs.
+      - name: Embed entitlements
+        working-directory: ios
+        run: |
+          brew install ldid
+          APP=build/Build/Products/Release-iphoneos/pContacts.app
+          test -d "$APP/Extensions/ContactsExtension.appex"
+          ldid -SContactsExtension/ContactsExtension.entitlements "$APP/Extensions/ContactsExtension.appex/ContactsExtension"
+          ldid -SpContacts/pContacts.entitlements "$APP/pContacts"
+
       - name: Package .ipa
         working-directory: ios
         run: |
