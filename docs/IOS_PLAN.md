@@ -89,7 +89,8 @@ Each phase ends with Android tests green and, from phase 2 on, an iOS build in C
 
 ### Phase 2 — iOS crypto (≈1 week) — ADR-0029
 - `ios/gocrypto/`: go-srp wrapper + gopenpgp, pinned by `go.sum`; Go tests run the captured vectors (done).
-- CI builds `ProtonGo.xcframework` with gomobile (done). Next: link it into the app and implement the Swift side.
+- CI builds `ProtonGo.xcframework` with gomobile, links it into the app, and runs bridge tests on the simulator (done).
+- Swift implementations of the shared crypto interfaces land with the sync logic (phase 1 step 5).
 - Known gaps: go-srp only matches `@proton/srp` for 10-byte salts (wrapper refuses others); gopenpgp
   differs from OpenPGP.js on two hand-made key-selection vectors.
 
