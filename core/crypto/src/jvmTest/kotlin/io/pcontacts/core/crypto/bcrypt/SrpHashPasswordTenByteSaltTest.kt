@@ -4,9 +4,9 @@
 package io.pcontacts.core.crypto.bcrypt
 
 import io.pcontacts.core.crypto.util.toHex
-import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Base64
 
 /**
  * Known answer for a 10-byte SRP salt. The same value is pinned in the iOS
