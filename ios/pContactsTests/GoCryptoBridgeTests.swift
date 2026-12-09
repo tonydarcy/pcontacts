@@ -43,7 +43,9 @@ final class GoCryptoBridgeTests: XCTestCase {
     func testSrpHashPasswordTenByteSalt() throws {
         let salt = Data((0..<10).map { UInt8($0) }).base64EncodedString()
         let modulus = Data((0..<256).map { UInt8($0) })
-        let actual = try PcryptoHashPassword(4, "pass", "", salt, modulus)
+        var error: NSError?
+        let actual = try XCTUnwrap(PcryptoHashPassword(4, "pass", "", salt, modulus, &error))
+        XCTAssertNil(error)
         let hex = actual.map { String(format: "%02x", $0) }.joined()
         // Same known answer as SrpHashPasswordTenByteSaltTest and vectors_test.go.
         XCTAssertTrue(hex.hasPrefix("67b3af03ff0457d8625302cdff15417b"))
@@ -54,8 +56,12 @@ final class GoCryptoBridgeTests: XCTestCase {
         let signed = try loadVectors().openPgp.filter { $0.operation == "signDetached" }
         XCTAssertFalse(signed.isEmpty)
         for v in signed {
-            let ring = try CryptoNewKeyRing(CryptoNewKeyFromArmored(v.armoredPrivateKey))
-            let signature = try CryptoNewPGPSignatureFromArmored(try XCTUnwrap(v.armoredSignature, v.label))
+            // gomobile's free functions report errors through an NSError out-parameter.
+            var error: NSError?
+            let key = CryptoNewKeyFromArmored(v.armoredPrivateKey, &error)
+            let ring = try XCTUnwrap(CryptoNewKeyRing(key, &error), v.label)
+            let signature = try XCTUnwrap(CryptoNewPGPSignatureFromArmored(v.armoredSignature, &error))
+            XCTAssertNil(error, v.label)
             let message = CryptoNewPlainMessage(Data(v.plaintext.utf8))
             XCTAssertNoThrow(
                 try ring.verifyDetached(message, signature: signature, verifyTime: CryptoGetUnixTime()),
