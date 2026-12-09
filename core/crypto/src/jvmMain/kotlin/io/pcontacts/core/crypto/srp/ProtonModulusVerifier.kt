@@ -33,7 +33,7 @@ import org.bouncycastle.openpgp.bc.BcPGPObjectFactory
  *                        successfully in production builds.
  *
  * The pinned key is loaded from
- * `core/crypto/src/main/resources/proton_srp_signing_key.asc`.
+ * `core/crypto/src/jvmMain/resources/proton_srp_signing_key.asc`.
  * Tests construct the verifier with an explicit key via the
  * secondary constructor.
  */

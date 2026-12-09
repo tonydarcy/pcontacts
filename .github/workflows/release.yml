@@ -79,7 +79,7 @@ jobs:
         run: |
           ./gradlew --no-daemon --stacktrace \
             :app:testDebugUnitTest \
-            :core:crypto:test \
+            :core:crypto:jvmTest \
             :core:proton-api:test \
             :core:proton-contacts:test \
             :core:storage:test \

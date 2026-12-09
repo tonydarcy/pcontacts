@@ -149,7 +149,7 @@ the tagged commit and the published release APK.
 
 ```bash
 # Pure-JVM unit tests (fast, no emulator needed):
-./gradlew :core:crypto:test \
+./gradlew :core:crypto:jvmTest \
           :core:proton-api:test \
           :core:proton-contacts:test \
           :core:sync:test \

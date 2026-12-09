@@ -22,10 +22,10 @@ object TextCanonicalization {
 
     /** Returns the canonical-text bytes (CRLF line endings, no trailing whitespace). */
     fun canonicalize(input: ByteArray, stripTrailingSpaces: Boolean = true): ByteArray {
-        val text = String(input, Charsets.UTF_8)
+        val text = input.decodeToString()
         val lines = splitLines(text)
         val processed = if (stripTrailingSpaces) lines.map { it.trimEnd { c -> c in WHITESPACE } } else lines
-        return processed.joinToString("\r\n").toByteArray(Charsets.UTF_8)
+        return processed.joinToString("\r\n").encodeToByteArray()
     }
 
     private fun splitLines(text: String): List<String> {

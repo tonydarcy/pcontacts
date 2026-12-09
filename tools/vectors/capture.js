@@ -15,7 +15,7 @@
 //   @protontech/crypto/src/utils.ts            — binaryStringToUint8Array
 //
 // Outputs a single JSON file (default:
-// ../../core/crypto/src/test/resources/proton-crypto-vectors.json)
+// ../../core/crypto/src/jvmTest/resources/proton-crypto-vectors.json)
 // that the Kotlin-side CapturedVectorsTest consumes via the classpath.
 //
 // Run once when @protontech/crypto changes:
@@ -358,7 +358,7 @@ try {
     openPgp: openPgpVectors,
   };
 
-  const targetDir = path.resolve(__dirname, '..', '..', 'core', 'crypto', 'src', 'test', 'resources');
+  const targetDir = path.resolve(__dirname, '..', '..', 'core', 'crypto', 'src', 'jvmTest', 'resources');
   if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
   const targetPath = path.join(targetDir, 'proton-crypto-vectors.json');
   fs.writeFileSync(targetPath, JSON.stringify(out, null, 2) + '\n', 'utf8');

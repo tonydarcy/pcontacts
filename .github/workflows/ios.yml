@@ -12,6 +12,7 @@ on:
     paths:
       - 'ios/**'
       - 'core/logging/**'
+      - 'core/crypto/**'
       - 'gradle/libs.versions.toml'
       - '.github/workflows/ios.yml'
     tags: ['ios-v*']
@@ -48,6 +49,10 @@ jobs:
           :core:logging:detekt
           :core:logging:compileKotlinIosArm64
           :core:logging:compileKotlinIosSimulatorArm64
+          :core:crypto:jvmTest
+          :core:crypto:detekt
+          :core:crypto:compileKotlinIosArm64
+          :core:crypto:compileKotlinIosSimulatorArm64
 
   build-ipa:
     name: Build unsigned .ipa

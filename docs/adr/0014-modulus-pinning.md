@@ -24,7 +24,7 @@ The `Modulus` field in the response is a clearsigned OpenPGP message: the cleart
 
 **Pin Proton's SRP modulus signing public key in the app build.**
 
-- Asset path: `core:crypto/src/main/resources/proton_srp_signing_key.asc`. ASCII-armored OpenPGP public key, exactly as published by Proton in their crypto package.
+- Asset path: `core:crypto/src/jvmMain/resources/proton_srp_signing_key.asc`. ASCII-armored OpenPGP public key, exactly as published by Proton in their crypto package.
 - Fingerprint pinned in `BuildConfig.PROTON_SRP_KEY_FINGERPRINT` (compile-time constant). The runtime verifier asserts the loaded key's fingerprint matches before using it.
 - On every `auth/info` response: verify the returned `Modulus` blob using BouncyCastle's PGP signature verifier against the pinned key. **On verification failure: abort the login flow with a security error**, never proceed to SRP arithmetic.
 
@@ -68,7 +68,7 @@ Fully shipped. Every gate in this ADR is enforced at runtime:
 
 - `ProtonModulusEnvelope.decode(serverValue)` in `:core:crypto/srp/` peels the OpenPGP cleartext envelope (raw base64 passthrough for unenveloped fallbacks). 6 tests.
 - `BouncyCastleProtonModulusVerifier` reads the armored key from `/proton_srp_signing_key.asc` on the classpath at construction, verifies detached signatures via `OpenPgpService.verifyDetached`, returns one of `VALID` / `INVALID` / `NO_SIGNER_KEY`. 7 tests including tamper + attacker-key + classpath-load paths.
-- **Pinned key resource** at `core/crypto/src/main/resources/proton_srp_signing_key.asc` is committed. Sourced from [ProtonMail/go-srp](https://github.com/ProtonMail/go-srp) `modulusPubkey` constant and cross-verified against [emersion/hydroxide](https://github.com/emersion/hydroxide) `protonmail/srp.go` (identical key). Ed25519 (EdDSA), UID `proton@srp.modulus`, Key ID `3505 85C4 E951 8F26`.
+- **Pinned key resource** at `core/crypto/src/jvmMain/resources/proton_srp_signing_key.asc` is committed. Sourced from [ProtonMail/go-srp](https://github.com/ProtonMail/go-srp) `modulusPubkey` constant and cross-verified against [emersion/hydroxide](https://github.com/emersion/hydroxide) `protonmail/srp.go` (identical key). Ed25519 (EdDSA), UID `proton@srp.modulus`, Key ID `3505 85C4 E951 8F26`.
 - `SrpLoginOrchestrator` calls the verifier on every `auth/info` response:
   - `VALID` → proceed with SRP arithmetic.
   - `INVALID` → `LoginResult.Failed(reason = "modulus_signature_invalid")` — login aborts.

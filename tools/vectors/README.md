@@ -31,7 +31,7 @@ node capture.js
 Output lands at:
 
 ```
-core/crypto/src/test/resources/proton-crypto-vectors.json
+core/crypto/src/jvmTest/resources/proton-crypto-vectors.json
 ```
 
 Commit that file alongside any change to `capture.js` so CI sees

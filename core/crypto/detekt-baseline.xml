@@ -47,9 +47,6 @@
     <ID>NoMultipleSpaces:TestKeyGen.kt$TestKeyGen$ </ID>
     <ID>NoUnusedImports:SrpClientTest.kt$io.pcontacts.core.crypto.srp.SrpClientTest.kt</ID>
     <ID>PropertyWrapping:SrpClientTest.kt$SrpClientTest$val client2 = SrpClient(random = SecureRandom.getInstance("SHA1PRNG").apply { setSeed(byteArrayOf(1, 2, 3, 4)) })</ID>
-    <ID>SpacingBetweenDeclarationsWithComments:Pgp.kt$VerificationStatus.NOT_SIGNED$/** No signature on the message / call site asked for an unsigned path. */</ID>
-    <ID>SpacingBetweenDeclarationsWithComments:Pgp.kt$VerificationStatus.SIGNED_INVALID$/** Signature present but verification failed (tampered or wrong key). */</ID>
-    <ID>SpacingBetweenDeclarationsWithComments:Pgp.kt$VerificationStatus.SIGNED_NO_VERIFIER$/** Signature present, but no verification key was supplied or none matched the key ID. */</ID>
     <ID>ThrowsCount:BouncyCastleKeyUnlock.kt$BouncyCastleKeyUnlock$fun unlock(armoredPrivateKey: String, passphrase: CharArray): UnlockedKey</ID>
     <ID>UnusedPrivateProperty:TextCanonicalization.kt$TextCanonicalization$private const val CR: Byte = 0x0D</ID>
     <ID>UnusedPrivateProperty:TextCanonicalization.kt$TextCanonicalization$private const val LF: Byte = 0x0A</ID>

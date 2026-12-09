@@ -398,7 +398,7 @@ All previously listed `[A]` markers have been validated (2026-05-24):
   with a 256-byte test modulus).
 
 Vectors are stored at
-`core/crypto/src/test/resources/proton-crypto-vectors.json` and
+`core/crypto/src/jvmTest/resources/proton-crypto-vectors.json` and
 consumed by `CapturedVectorsTest`. The vector generation script
 matches the go-srp algorithm (base64-decode salt, append "proton",
 bcrypt, expand).

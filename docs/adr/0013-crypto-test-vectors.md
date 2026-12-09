@@ -89,10 +89,10 @@ Run procedure for the maintainer:
 cd tools/vectors
 npm install
 node capture.js
-git add core/crypto/src/test/resources/proton-crypto-vectors.json
+git add core/crypto/src/jvmTest/resources/proton-crypto-vectors.json
 git commit -m "test(crypto): capture @protontech/crypto vectors"
 ```
 
 Flips multiple `[A]` markers in `:core:crypto` to `[V]` (bcrypt cost factor, pre-hash form, SRP `x` derivation once the SRP capture is extended).
 
-Output path resolved by the script is `core/crypto/src/test/resources/proton-crypto-vectors.json` — not `tools/vectors/` itself — so the test reads it from the JVM classpath without a brittle relative-file dance.
+Output path resolved by the script is `core/crypto/src/jvmTest/resources/proton-crypto-vectors.json` — not `tools/vectors/` itself — so the test reads it from the JVM classpath without a brittle relative-file dance.

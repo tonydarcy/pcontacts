@@ -53,7 +53,7 @@ These are the load-bearing invariants. Every one corresponds to an ADR; read the
 - All crypto is **native Kotlin** in `:core:crypto`: BouncyCastle for OpenPGP, ported SRP-6a, ported bcrypt-SHA512.
 - **No JS engine is bundled and no JavaScript runs for protocol or crypto work.** The only JavaScript the app ever executes is Proton's hosted captcha page, inside the locked-down WebView of ADR-0019.
 - Every change to `:core:crypto` runs the captured-vector test suite (`tools/vectors/`) and must pass.
-- The Proton SRP modulus signing public key is pinned (`core:crypto/src/main/resources/proton_srp_signing_key.asc`); modulus signature verification is mandatory before SRP arithmetic; on verification failure, login aborts.
+- The Proton SRP modulus signing public key is pinned (`core:crypto/src/jvmMain/resources/proton_srp_signing_key.asc`); modulus signature verification is mandatory before SRP arithmetic; on verification failure, login aborts.
 
 ### Decrypt client-side only (ADR-0007)
 - Always pull encrypted `Cards[]` and decrypt locally.
