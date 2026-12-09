@@ -17,7 +17,7 @@ This repo is:
 
 ## iOS port (in progress on the `ios-port` branch)
 An iOS build is being added for **personal use, sideloaded via SideStore** — no App Store or TestFlight release. The plan is [`docs/IOS_PLAN.md`](docs/IOS_PLAN.md); read it before any iOS work.
-- Shape: Kotlin Multiplatform shared core (`:core:logging`, `:core:crypto` common parts, `:core:proton-api`, `:core:proton-contacts`, sync logic) + native SwiftUI app in `ios/`. Android-only modules stay Android-only.
+- Shape: Go core in `ios/gocrypto/` (go-proton-api + go-srp + gopenpgp, ADR-0029/0030) bound with gomobile + native SwiftUI app in `ios/`. Android code is not shared beyond the KMP conversions of `:core:logging` and `:core:crypto` (ADR-0028).
 - Every invariant above applies to iOS too: client-side decrypt only, pinned modulus verification, no plaintext logging (no `print`/`NSLog` of contact data), `*.proton.me` only, no telemetry, secrets only in the Keychain (`ThisDeviceOnly`).
 - Shared-module changes must keep the Android test suite, detekt, and the captured vectors green; vectors must also pass on the iOS simulator once that target exists.
 - iOS builds run on GitHub Actions (macOS runner, unsigned `.ipa`); do not add code signing secrets to the repo.

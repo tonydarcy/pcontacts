@@ -5,7 +5,7 @@
 
 # ADR-0028: Platform-neutral core modules become Kotlin Multiplatform
 
-- **Status:** Accepted
+- **Status:** Accepted; scope narrowed by ADR-0030 (no modules beyond `:core:logging` and `:core:crypto`)
 - **Date:** 2026-12-08
 - **Deciders:** project owner
 - **Related:** ADR-0002 (native Kotlin crypto), ADR-0011 (module structure), ADR-0012 (HTTP stack), [`docs/IOS_PLAN.md`](../IOS_PLAN.md)

@@ -92,18 +92,22 @@ checked at release time by a Gradle license-compatibility task.
     License: Apache 2.0
 
 iOS build only (ios-port branch, personal sideload; not in the APK —
-ADR-0029). Pinned in ios/gocrypto/go.mod / go.sum:
+ADR-0029, ADR-0030). Pinned in ios/gocrypto/go.mod / go.sum:
 
   gopenpgp (github.com/ProtonMail/gopenpgp/v2)
     License: MIT
   go-srp (github.com/ProtonMail/go-srp)
     License: MIT
-  go-crypto (github.com/ProtonMail/go-crypto), bcrypt (github.com/ProtonMail/bcrypt),
-  golang.org/x/crypto, golang.org/x/sys, golang.org/x/text,
-  cloudflare/circl, pkg/errors
-    Licenses: BSD-3-Clause / BSD-2-Clause
-  saferith (github.com/cronokirby/saferith)
+  go-proton-api (github.com/ProtonMail/go-proton-api), with Proton's
+  resty fork (github.com/ProtonMail/resty/v2), gluon, go-mime
     License: MIT
+  go-vcard, go-message, go-textwrapper (github.com/emersion/*),
+  logrus, juniper, go-ordered-json, saferith
+    License: MIT
+  go-crypto (github.com/ProtonMail/go-crypto), bcrypt (github.com/ProtonMail/bcrypt),
+  golang.org/x/crypto, x/net, x/sync, x/sys, x/text,
+  cloudflare/circl, pkg/errors, google/uuid, goquery, cascadia
+    Licenses: BSD-3-Clause / BSD-2-Clause
   golang.org/x/mobile (gomobile / gobind; build tool, generates the
     Objective-C bindings)
     License: BSD-3-Clause

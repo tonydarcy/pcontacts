@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 pcontacts contributors
 
-// Package pcrypto is the small gomobile-facing wrapper the iOS app uses for
-// Proton SRP login and key-password derivation (ADR-0029). OpenPGP work goes
-// straight through gopenpgp's crypto package, bound alongside this one.
+// Package pcrypto is the gomobile-facing Go layer of the iOS app: Proton login,
+// key unlock and contact download through go-proton-api (ADR-0030), with
+// go-srp and gopenpgp underneath (ADR-0029). gopenpgp's crypto package is
+// bound alongside it.
 package pcrypto
 
 import (
@@ -17,37 +18,7 @@ const (
 	keySaltBytes    = 16
 	srpSaltBytes    = 10
 	bcryptPrefixLen = 29 // "$2y$10$" (7) + encoded salt (22)
-	srpBitLength    = 2048
 )
-
-// Proofs is the client side of one SRP exchange.
-type Proofs struct {
-	ClientEphemeral     []byte
-	ClientProof         []byte
-	ExpectedServerProof []byte
-}
-
-// GenerateProofs verifies signedModulus against go-srp's pinned modulus key
-// and, only if it verifies, computes the SRP proofs. [V] go-srp NewAuth
-// rejects a modulus whose signature does not verify, so login fails closed.
-func GenerateProofs(version int, username, password, saltB64, signedModulus, serverEphemeralB64 string) (*Proofs, error) {
-	if _, err := decodeSrpSalt(saltB64); err != nil {
-		return nil, err
-	}
-	auth, err := srp.NewAuth(version, username, []byte(password), saltB64, signedModulus, serverEphemeralB64)
-	if err != nil {
-		return nil, err
-	}
-	p, err := auth.GenerateProofs(srpBitLength)
-	if err != nil {
-		return nil, err
-	}
-	return &Proofs{
-		ClientEphemeral:     p.ClientEphemeral,
-		ClientProof:         p.ClientProof,
-		ExpectedServerProof: p.ExpectedServerProof,
-	}, nil
-}
 
 // KeyPassword derives the passphrase that unlocks the user's PGP keys: the
 // trailing hash of bcrypt (cost 10) over the password with User.Keys[].KeySalt.

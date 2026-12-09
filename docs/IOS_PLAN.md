@@ -35,7 +35,9 @@ The Android app stays the primary product and must stay green at every step.
 
 ## Architecture
 
-**Kotlin Multiplatform (KMP) shared core + native SwiftUI app.**
+**Go core (go-proton-api + go-srp + gopenpgp) + native SwiftUI app** (ADR-0029, ADR-0030).
+`:core:logging` and `:core:crypto` were converted to KMP first (ADR-0028); ADR-0030 stops
+further conversions, so the sketch below is historical except where marked done.
 
 ```
 :core:logging          → KMP (commonMain)
@@ -78,7 +80,7 @@ Each phase ends with Android tests green and, from phase 2 on, an iOS build in C
   unsigned `.ipa`, upload as a workflow artifact (and to a GitHub pre-release on tags).
 - **Exit:** the `.ipa` installs and launches through SideStore on Tony's iPhone.
 
-### Phase 1 — Make the pure modules multiplatform (≈2–3 weeks)
+### Phase 1 — Make the pure modules multiplatform — **stopped after steps 1–2 (ADR-0030)**
 1. `:core:logging` → KMP.
 2. `:core:crypto` → KMP (done); BouncyCastle code stays in jvmMain. SRP/bcrypt are **not** ported:
    iOS uses go-srp (ADR-0029). Interfaces move to commonMain with the sync logic (step 5).
@@ -93,6 +95,11 @@ Each phase ends with Android tests green and, from phase 2 on, an iOS build in C
 - Swift implementations of the shared crypto interfaces land with the sync logic (phase 1 step 5).
 - Known gaps: go-srp only matches `@proton/srp` for 10-byte salts (wrapper refuses others); gopenpgp
   differs from OpenPGP.js on two hand-made key-selection vectors.
+
+### Phase 2b — Proton API on iOS (ADR-0030)
+- `ios/gocrypto/session.go`: login, 2FA, key unlock (user + address keys), fetch and decrypt
+  contacts, `*.proton.me`-only transport, logs discarded. Tested end to end against
+  go-proton-api's fake server (done).
 
 ### Phase 3 — iOS login (≈1–2 weeks)
 - SwiftUI login, 2FA (TOTP), human verification via `WKWebView` locked to Proton's captcha page (ADR-0019 equivalent).
