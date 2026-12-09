@@ -118,6 +118,17 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
+      - name: Go bridge tests on the iOS simulator
+        working-directory: ios
+        run: |
+          SIM=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test \
+            -project pContacts.xcodeproj \
+            -scheme pContacts \
+            -destination "id=$SIM" \
+            CODE_SIGNING_ALLOWED=NO
+
       - name: Package .ipa
         working-directory: ios
         run: |

@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 pcontacts contributors
 #
 # XcodeGen spec. The .xcodeproj is generated (`xcodegen generate`) and not committed.
+# Frameworks/ProtonGo.xcframework is built from ios/gocrypto by gomobile (ADR-0029).
 
 name: pContacts
 options:
@@ -14,6 +15,9 @@ targets:
     platform: iOS
     sources:
       - pContacts
+    dependencies:
+      - framework: Frameworks/ProtonGo.xcframework
+        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.pcontacts.ios
@@ -23,4 +27,22 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: pContacts
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+    scheme:
+      testTargets:
+        - pContactsTests
+  pContactsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - pContactsTests
+      - path: ../core/crypto/src/jvmTest/resources/proton-crypto-vectors.json
+        buildPhase: resources
+    dependencies:
+      - framework: Frameworks/ProtonGo.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.pcontacts.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
