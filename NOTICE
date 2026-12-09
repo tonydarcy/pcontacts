@@ -91,6 +91,23 @@ checked at release time by a Gradle license-compatibility task.
                    compose-bom)
     License: Apache 2.0
 
+iOS build only (ios-port branch, personal sideload; not in the APK —
+ADR-0029). Pinned in ios/gocrypto/go.mod / go.sum:
+
+  gopenpgp (github.com/ProtonMail/gopenpgp/v2)
+    License: MIT
+  go-srp (github.com/ProtonMail/go-srp)
+    License: MIT
+  go-crypto (github.com/ProtonMail/go-crypto), bcrypt (github.com/ProtonMail/bcrypt),
+  golang.org/x/crypto, golang.org/x/sys, golang.org/x/text,
+  cloudflare/circl, pkg/errors
+    Licenses: BSD-3-Clause / BSD-2-Clause
+  saferith (github.com/cronokirby/saferith)
+    License: MIT
+  golang.org/x/mobile (gomobile / gobind; build tool, generates the
+    Objective-C bindings)
+    License: BSD-3-Clause
+
 Test-only (not packaged in the APK):
 
   JUnit 4, Kotest, Robolectric, OkHttp MockWebServer,

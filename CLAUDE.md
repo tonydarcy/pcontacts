@@ -51,6 +51,7 @@ These are the load-bearing invariants. Every one corresponds to an ADR; read the
 
 ### Crypto strategy (ADR-0002, ADR-0013, ADR-0014)
 - All crypto is **native Kotlin** in `:core:crypto`: BouncyCastle for OpenPGP, ported SRP-6a, ported bcrypt-SHA512.
+- Exception, iOS build only (ADR-0029): gopenpgp + go-srp via `ios/gocrypto/`; `go test` there runs the same captured vectors.
 - **No JS engine is bundled and no JavaScript runs for protocol or crypto work.** The only JavaScript the app ever executes is Proton's hosted captcha page, inside the locked-down WebView of ADR-0019.
 - Every change to `:core:crypto` runs the captured-vector test suite (`tools/vectors/`) and must pass.
 - The Proton SRP modulus signing public key is pinned (`core:crypto/src/jvmMain/resources/proton_srp_signing_key.asc`); modulus signature verification is mandatory before SRP arithmetic; on verification failure, login aborts.

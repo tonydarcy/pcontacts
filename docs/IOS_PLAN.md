@@ -42,9 +42,9 @@ The Android app stays the primary product and must stay green at every step.
 :core:proton-api       → KMP; Retrofit/OkHttp → Ktor (OkHttp engine on Android, Darwin engine on iOS)
 :core:proton-contacts  → KMP; ezvcard → small common vCard 4.0 parser/serializer (Android may keep ezvcard behind an interface until parity tests pass)
 :core:crypto           → KMP split:
-                          commonMain: SRP-6a, bcrypt, modulus verification flow, OpenPgpService interface
+                          commonMain: crypto interfaces and platform-neutral types
                           androidMain/jvmMain: BouncyCastle OpenPgpService (unchanged behaviour)
-                          iOS: OpenPgpService implemented in Swift over gopenpgp (Proton's Go library, MIT), injected at bootstrap
+                          iOS: crypto interfaces implemented in Swift over gopenpgp + go-srp (ADR-0029), injected at bootstrap
 :core:sync (logic)     → KMP for the engine/merge/hash logic; Android ContactsContract glue stays in androidMain
 :core:storage          → SecretStore interface in commonMain; Android Keystore impl / iOS Keychain impl
                          Room 2.8 (already KMP-capable) for the mapping database on both platforms
@@ -80,18 +80,18 @@ Each phase ends with Android tests green and, from phase 2 on, an iOS build in C
 
 ### Phase 1 — Make the pure modules multiplatform (≈2–3 weeks)
 1. `:core:logging` → KMP.
-2. `:core:crypto`: move SRP/bcrypt/modulus code to commonMain (KMP big-integer and SHA-512/bcrypt
-   replacements, licence-checked against ADR-0015); BouncyCastle stays as the JVM `OpenPgpService`.
-   Vectors pass on JVM and `iosSimulatorArm64Test`. ADR to write (amends ADR-0002/0011).
+2. `:core:crypto` → KMP (done); BouncyCastle code stays in jvmMain. SRP/bcrypt are **not** ported:
+   iOS uses go-srp (ADR-0029). Interfaces move to commonMain with the sync logic (step 5).
 3. `:core:proton-api`: Retrofit/OkHttp → Ktor, host allowlist preserved. ADR to write (supersedes ADR-0012).
 4. `:core:proton-contacts`: common vCard handling with parity tests against ezvcard output.
 5. Sync engine logic split into commonMain; Android glue unchanged.
 - **Exit:** Android behaviour unchanged (full test suite + detekt), shared modules compile for iOS.
 
-### Phase 2 — iOS crypto (≈1 week)
-- Build gopenpgp as an XCFramework (`gomobile bind`) in CI, version-pinned.
-- Swift `OpenPgpService` implementation; run the captured vectors on the simulator.
-- NOTICE updated for gopenpgp.
+### Phase 2 — iOS crypto (≈1 week) — ADR-0029
+- `ios/gocrypto/`: go-srp wrapper + gopenpgp, pinned by `go.sum`; Go tests run the captured vectors (done).
+- CI builds `ProtonGo.xcframework` with gomobile (done). Next: link it into the app and implement the Swift side.
+- Known gaps: go-srp only matches `@proton/srp` for 10-byte salts (wrapper refuses others); gopenpgp
+  differs from OpenPGP.js on two hand-made key-selection vectors.
 
 ### Phase 3 — iOS login (≈1–2 weeks)
 - SwiftUI login, 2FA (TOTP), human verification via `WKWebView` locked to Proton's captcha page (ADR-0019 equivalent).

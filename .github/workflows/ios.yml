@@ -26,6 +26,28 @@ permissions:
   contents: read
 
 jobs:
+  go-crypto:
+    name: iOS Go crypto wrapper (captured vectors)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ios/gocrypto
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: ios/gocrypto/go.mod
+          cache-dependency-path: ios/gocrypto/go.sum
+
+      - name: Verify modules, vet, test
+        run: |
+          go mod verify
+          go vet ./...
+          go test ./...
+
   shared-kmp:
     name: Shared Kotlin modules (iOS targets)
     runs-on: macos-latest
@@ -61,6 +83,21 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Set up Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: ios/gocrypto/go.mod
+          cache-dependency-path: ios/gocrypto/go.sum
+
+      # ADR-0029: gopenpgp + go-srp, versions pinned by ios/gocrypto/go.sum.
+      - name: Build Go crypto XCFramework
+        working-directory: ios/gocrypto
+        run: |
+          go install tool
+          gomobile bind -target ios,iossimulator -iosversion 17.0 \
+            -o ../Frameworks/ProtonGo.xcframework \
+            . github.com/ProtonMail/gopenpgp/v2/crypto
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -93,6 +130,13 @@ jobs:
         with:
           name: pContacts-unsigned-ipa
           path: ios/pContacts-unsigned.ipa
+          retention-days: 30
+
+      - name: Upload Go crypto XCFramework
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ProtonGo-xcframework
+          path: ios/Frameworks/ProtonGo.xcframework
           retention-days: 30
 
   release:
