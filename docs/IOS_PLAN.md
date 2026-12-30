@@ -101,15 +101,18 @@ Each phase ends with Android tests green and, from phase 2 on, an iOS build in C
   contacts, `*.proton.me`-only transport, logs discarded. Tested end to end against
   go-proton-api's fake server (done).
 
-### Phase 3 — iOS login (≈1–2 weeks)
-- SwiftUI login, 2FA (TOTP), human verification via `WKWebView` locked to Proton's captcha page (ADR-0019 equivalent).
-- Keychain `SecretStore`; logout clears everything.
+### Phase 3 — iOS login (first version done, untested on a real account)
+- SwiftUI login, 2FA (TOTP) and mailbox password (`SyncModel`, `ContentView`).
+- Session UID, refresh token and salted key passphrase in the app's own Keychain items
+  (`ThisDeviceOnly`); a later launch resumes without the password. Logout clears everything.
+- Not yet: human verification (captcha). A login that needs it fails with Proton's message.
 
-### Phase 4 — One-way contact sync MVP (≈2–3 weeks)
-- Fetch + decrypt + verify cards via the shared engine; write with `CNSaveRequest`.
-- Room mapping DB (Proton ID ↔ `CNContact.identifier`, content hashes).
-- Container picker + iCloud warning. ADR to write (iOS contacts write strategy).
-- Sync on launch and pull-to-refresh.
+### Phase 4 — One-way contact sync MVP (first version done, ADR-0031)
+- ContactProvider test build verified on the owner's iPhone through SideStore (2026-12-30):
+  contacts show in their own "pContacts" list, not in iCloud.
+- "Sync now" fetches and decrypts on the device, writes a Keychain-sealed store in the app
+  group, and signals the extension, which shows the contacts read-only.
+- [A] Proton's merged cards parse with `CNContactVCardSerialization` once labelled 3.0.
 
 ### Phase 5 — Background refresh and polish (≈1 week)
 - `BGAppRefreshTask`, last-sync status, error codes mapped to `docs/ERROR_CODES.md`.

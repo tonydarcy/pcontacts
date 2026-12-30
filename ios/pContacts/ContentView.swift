@@ -1,38 +1,56 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2026 pcontacts contributors
 
-import ContactProvider
 import SwiftUI
 
 struct ContentView: View {
-    @State private var status: LocalizedStringKey = "provider_status_idle"
+    @StateObject private var model = SyncModel()
+    @State private var username = ""
+    @State private var password = ""
+    @State private var code = ""
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text("app_name")
-                .font(.largeTitle)
-            Text("pipeline_placeholder")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-            Button("provider_enable_button") {
-                Task { status = await enableTestContacts() }
+        NavigationStack {
+            Form {
+                switch model.step {
+                case .loggedOut:
+                    TextField("login_username", text: $username)
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    SecureField("login_password", text: $password)
+                        .textContentType(.password)
+                    Button("login_button") { model.login(username: username, password: password) }
+                        .disabled(username.isEmpty || password.isEmpty)
+                case .twoFactor:
+                    TextField("login_2fa_code", text: $code)
+                        .textContentType(.oneTimeCode)
+                        .keyboardType(.numberPad)
+                    Button("login_continue") { model.submitTwoFactor(code) }
+                        .disabled(code.isEmpty)
+                case .mailboxPassword:
+                    SecureField("login_mailbox_password", text: $password)
+                    Button("login_continue") { model.submitMailboxPassword(password) }
+                        .disabled(password.isEmpty)
+                case .ready:
+                    Text("sync_explainer")
+                    Button("sync_button") { model.sync() }
+                    Button("logout_button", role: .destructive) { model.logout() }
+                }
+                if model.busy {
+                    ProgressView()
+                }
+                if let status = model.status {
+                    Text(status)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            Text(status)
-                .multilineTextAlignment(.center)
+            .disabled(model.busy)
+            .navigationTitle("app_name")
         }
-        .padding()
-    }
-
-    private func enableTestContacts() async -> LocalizedStringKey {
-        SharedGroup.defaults?.set("Test (app group OK)", forKey: SharedGroup.testNameKey)
-        do {
-            let manager = try ContactProviderManager()
-            try await manager.enable()
-            try await manager.signalEnumerator()
-            return "provider_status_enabled"
-        } catch {
-            return "provider_status_failed \(String(describing: error))"
+        .onChange(of: model.step) {
+            password = ""
+            code = ""
         }
     }
 }

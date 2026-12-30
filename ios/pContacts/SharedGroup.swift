@@ -7,12 +7,8 @@ import Foundation
 /// rewrites app group IDs when it re-signs and lists the real ones under
 /// `ALTAppGroups` in Info.plist, so that list wins over the built-in ID.
 enum SharedGroup {
-    static let testNameKey = "testContactFamilyName"
-
     static var identifier: String {
         let sideloaded = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String]
         return sideloaded?.first ?? "group.io.pcontacts.ios"
     }
-
-    static var defaults: UserDefaults? { UserDefaults(suiteName: identifier) }
 }

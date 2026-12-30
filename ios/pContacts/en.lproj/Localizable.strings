@@ -2,8 +2,14 @@
 /* SPDX-FileCopyrightText: 2026 pcontacts contributors */
 
 "app_name" = "pContacts";
-"pipeline_placeholder" = "iOS test build. Proton sync is not connected yet.";
-"provider_enable_button" = "Show test contact in Contacts";
-"provider_status_idle" = "Tap the button, then look for “pContacts Test” in the Contacts app.";
-"provider_status_enabled" = "Enabled. Open Contacts and look for “pContacts Test (app group OK)”.";
-"provider_status_failed %@" = "Could not enable the contacts extension: %@";
+"login_username" = "Proton username or email";
+"login_password" = "Password";
+"login_button" = "Log in";
+"login_2fa_code" = "Two-factor code";
+"login_mailbox_password" = "Mailbox password";
+"login_continue" = "Continue";
+"sync_explainer" = "Your Proton contacts appear in the Contacts app under “pContacts”. They are read-only there.";
+"sync_button" = "Sync now";
+"logout_button" = "Log out and remove contacts";
+"sync_done %lld" = "Synced %lld contacts.";
+"sync_failed %@" = "Something went wrong: %@";

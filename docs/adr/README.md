@@ -40,6 +40,7 @@ If a decision changes, do not edit the existing ADR — write a new one that sup
 | [0028](0028-kotlin-multiplatform-shared-core.md) | Platform-neutral core modules become Kotlin Multiplatform | Accepted |
 | [0029](0029-ios-crypto-via-proton-go-libraries.md) | The iOS build uses Proton's Go libraries for crypto | Accepted |
 | [0030](0030-ios-proton-api-via-go-proton-api.md) | The iOS build talks to Proton through go-proton-api | Accepted |
+| [0031](0031-ios-contacts-via-contactprovider-sealed-store.md) | iOS contacts via a ContactProvider extension reading a Keychain-sealed store | Accepted |
 
 ## Template
 

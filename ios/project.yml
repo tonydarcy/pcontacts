@@ -44,6 +44,8 @@ targets:
     sources:
       - ContactsExtension
       - pContacts/SharedGroup.swift
+      - pContacts/Keychain.swift
+      - pContacts/ContactStore.swift
     info:
       path: ContactsExtension/Info.plist
       properties:
@@ -64,6 +66,9 @@ targets:
     platform: iOS
     sources:
       - pContactsTests
+      - pContacts/SharedGroup.swift
+      - pContacts/Keychain.swift
+      - pContacts/ContactStore.swift
       - path: ../core/crypto/src/jvmTest/resources/proton-crypto-vectors.json
         buildPhase: resources
     dependencies:
