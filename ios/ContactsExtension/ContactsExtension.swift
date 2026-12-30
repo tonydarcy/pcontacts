@@ -54,7 +54,8 @@ final class StoreEnumerator: ContactItemEnumerator {
     /// A card iOS cannot parse is skipped rather than failing the whole list.
     private static func item(_ stored: StoredContact) -> ContactItem? {
         guard let data = stored.vcard.data(using: .utf8),
-              let contact = try? CNContactVCardSerialization.contacts(with: data).first
+              let parsed = try? CNContactVCardSerialization.contacts(with: data).first,
+              let contact = parsed.mutableCopy() as? CNMutableContact
         else { return nil }
         return .contact(contact, ContactItem.Identifier(stored.id))
     }
