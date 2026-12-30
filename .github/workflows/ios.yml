@@ -78,7 +78,9 @@ jobs:
 
   build-ipa:
     name: Build unsigned .ipa
-    runs-on: macos-latest
+    # Intel runner: macos-latest (arm64) build-ipa jobs were cancelled 5 times in a
+    # row on 2026-12-30 for arm64 runner capacity. Same macOS 26 image.
+    runs-on: macos-26-intel
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
