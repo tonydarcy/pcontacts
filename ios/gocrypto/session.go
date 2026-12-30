@@ -33,10 +33,11 @@ var ErrNotLoggedIn = errors.New("not logged in")
 // Session is one Proton login, used from Swift (ADR-0030). Decrypted contact
 // data is only ever returned to the caller; nothing here logs or stores it.
 type Session struct {
-	m      *proton.Manager
-	c      *proton.Client
-	auth   proton.Auth
-	userKR *crypto.KeyRing
+	m       *proton.Manager
+	c       *proton.Client
+	auth    proton.Auth
+	userKR  *crypto.KeyRing
+	keyPass []byte
 }
 
 // LoginState tells the app what the next login step is and carries the
@@ -72,7 +73,7 @@ func (s *Session) Login(username, password string) (*LoginState, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.c, s.auth = c, auth
+	s.use(c, auth)
 	return &LoginState{
 		UID:             auth.UID,
 		AccessToken:     auth.AccessToken,
@@ -81,6 +82,28 @@ func (s *Session) Login(username, password string) (*LoginState, error) {
 		NeedsMailboxPwd: auth.PasswordMode == proton.TwoPasswordMode,
 	}, nil
 }
+
+// Resume continues a saved session from its UID and refresh token. The
+// refresh token rotates: the caller must save SavedUID and SavedRefreshToken
+// again after this and after every later call.
+func (s *Session) Resume(uid, refreshToken string) error {
+	c, auth, err := s.m.NewClientWithRefresh(context.Background(), uid, refreshToken)
+	if err != nil {
+		return err
+	}
+	s.use(c, auth)
+	return nil
+}
+
+func (s *Session) use(c *proton.Client, auth proton.Auth) {
+	s.c, s.auth = c, auth
+	c.AddAuthHandler(func(a proton.Auth) { s.auth = a })
+}
+
+// SavedUID and SavedRefreshToken are the session's current values, to keep
+// in the Keychain (plain methods, so gomobile names them predictably).
+func (s *Session) SavedUID() string          { return s.auth.UID }
+func (s *Session) SavedRefreshToken() string { return s.auth.RefreshToken }
 
 // Submit2FA sends the TOTP code.
 func (s *Session) Submit2FA(code string) error {
@@ -109,6 +132,28 @@ func (s *Session) UnlockKeys(password string) error {
 	if err != nil {
 		return err
 	}
+	return s.unlock(ctx, user, keyPass)
+}
+
+// KeyPass is the salted key passphrase from the last unlock. Like Android's
+// keyPassword (ADR-0009) it is kept in the Keychain so a resumed session can
+// unlock without asking for the password again.
+func (s *Session) KeyPass() []byte { return s.keyPass }
+
+// UnlockWithKeyPass unlocks the keys with a saved KeyPass.
+func (s *Session) UnlockWithKeyPass(keyPass []byte) error {
+	if s.c == nil {
+		return ErrNotLoggedIn
+	}
+	ctx := context.Background()
+	user, err := s.c.GetUser(ctx)
+	if err != nil {
+		return err
+	}
+	return s.unlock(ctx, user, keyPass)
+}
+
+func (s *Session) unlock(ctx context.Context, user proton.User, keyPass []byte) error {
 	userKR, err := user.Keys.Unlock(keyPass, nil)
 	if err != nil {
 		return err
@@ -135,7 +180,7 @@ func (s *Session) UnlockKeys(password string) error {
 			}
 		}
 	}
-	s.userKR = all
+	s.userKR, s.keyPass = all, keyPass
 	return nil
 }
 
@@ -146,7 +191,7 @@ func (s *Session) Logout() error {
 	}
 	err := s.c.AuthDelete(context.Background())
 	s.c.Close()
-	s.c, s.userKR = nil, nil
+	s.c, s.userKR, s.keyPass = nil, nil, nil
 	return err
 }
 
@@ -160,10 +205,10 @@ type contactItem struct {
 	verified  bool
 }
 
-func (l *ContactList) Count() int          { return len(l.items) }
-func (l *ContactList) ID(i int) string     { return l.items[i].id }
-func (l *ContactList) VCard(i int) string  { return l.items[i].vcard }
-func (l *ContactList) Verified(i int) bool { return l.items[i].verified }
+func (l *ContactList) Count() int             { return len(l.items) }
+func (l *ContactList) ContactID(i int) string { return l.items[i].id }
+func (l *ContactList) Card(i int) string      { return l.items[i].vcard }
+func (l *ContactList) Verified(i int) bool    { return l.items[i].verified }
 
 // FetchContacts downloads every contact's encrypted cards and decrypts them
 // on the device (ADR-0007). A card whose signature does not verify is kept
@@ -195,6 +240,9 @@ func (s *Session) FetchContacts() (*ContactList, error) {
 }
 
 // mergeCards decrypts and verifies each card and merges them into one vCard.
+// The result is labelled 3.0 because iOS's CNContactVCardSerialization reads
+// 3.0. [A] Proton's 4.0 cards use no 4.0-only syntax iOS fails to parse;
+// checked against a real account in the first test build.
 func mergeCards(cards proton.Cards, kr *crypto.KeyRing) (string, bool, error) {
 	merged := vcard.Card{}
 	verified := true
@@ -227,7 +275,7 @@ func mergeCards(cards proton.Cards, kr *crypto.KeyRing) (string, bool, error) {
 			}
 		}
 	}
-	merged.SetValue(vcard.FieldVersion, "4.0")
+	merged.SetValue(vcard.FieldVersion, "3.0")
 	var buf bytes.Buffer
 	if err := vcard.NewEncoder(&buf).Encode(merged); err != nil {
 		return "", false, err

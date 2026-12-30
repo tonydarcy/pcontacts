@@ -58,10 +58,27 @@ func TestSessionAgainstFakeServer(t *testing.T) {
 	if list.Count() != 1 {
 		t.Fatalf("got %d contacts", list.Count())
 	}
-	if !list.Verified(0) || !strings.Contains(list.VCard(0), "FN:Alice Example") {
-		t.Fatalf("verified=%v vcard=%q", list.Verified(0), list.VCard(0))
+	if !list.Verified(0) || !strings.Contains(list.Card(0), "FN:Alice Example") {
+		t.Fatalf("verified=%v vcard=%q", list.Verified(0), list.Card(0))
 	}
-	if err := s.Logout(); err != nil {
+
+	// A later launch resumes from the saved refresh token and key passphrase.
+	uid, refresh, keyPass := s.SavedUID(), s.SavedRefreshToken(), s.KeyPass()
+	r := newSession(srv.GetHostURL(), DefaultAppVersion, func(*url.URL) bool { return true })
+	if err := r.Resume(uid, refresh); err != nil {
+		t.Fatal(err)
+	}
+	if r.SavedRefreshToken() == refresh {
+		t.Fatal("refresh token did not rotate")
+	}
+	if err := r.UnlockWithKeyPass(keyPass); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := r.FetchContacts(); err != nil || again.Count() != 1 {
+		t.Fatalf("resumed fetch: %v", err)
+	}
+	// The refresh made the first session's tokens stale; log out the resumed one.
+	if err := r.Logout(); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -144,7 +161,7 @@ func TestMergeCardsEncryptedAndTampered(t *testing.T) {
 	if err != nil || !verified {
 		t.Fatalf("verified=%v err=%v", verified, err)
 	}
-	for _, want := range []string{"EMAIL:bob@example.com", "TEL:+61 400 000 000", "VERSION:4.0"} {
+	for _, want := range []string{"EMAIL:bob@example.com", "TEL:+61 400 000 000", "VERSION:3.0"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("merged vCard lacks %q", want)
 		}
